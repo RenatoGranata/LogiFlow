@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  
+  <title>LogiFlow — Jogo de Raciocínio Lógico</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&family=Syne:wght@400..800&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <div class="wrapper">
+ 
+    <!-- ── HEADER ── -->
+    <header>
+      <div>
+        <div class="logo">LogiFlow</div>
+        <div class="tagline">// Raciocínio Lógico & Sistemas Computacionais</div>
+      </div>
+      <div class="score-board">
+        <div class="score-item">
+          <div class="score-label">Pontos</div>
+          <div class="score-val" id="pts">0</div>
+        </div>
+        <div class="score-item">
+          <div class="score-label">Nível</div>
+          <div class="score-val" id="lvl">1</div>
+        </div>
+        <div class="score-item">
+          <div class="score-label">Acertos</div>
+          <div class="score-val" id="hits">0/0</div>
+        </div>
+      </div>
+    </header>
+     
+    <main>
+     
+    <!-- ── SIDEBAR ── -->
+    <aside>
+      <div>
+        <div class="section-title">Legenda do Fluxograma</div>
+        <div class="legend-item">
+          <div class="legend-box lb-oval" style="background:rgba(239,71,111,.18);border:2px solid var(--terminal);color:var(--terminal);">●</div>
+          <div><b style="color:var(--terminal)">Terminal</b><br><span style="font-size:.75rem;color:var(--muted)">Início / Fim</span></div>
+        </div>
+        <div class="legend-item">
+          <div class="legend-box lb-rect" style="background:rgba(6,214,160,.15);border:2px solid var(--process);color:var(--process);">▬</div>
+          <div><b style="color:var(--process)">Processo</b><br><span style="font-size:.75rem;color:var(--muted)">Ação executada</span></div>
+        </div>
+        <div class="legend-item">
+          <div class="legend-box lb-diamond" style="background:rgba(255,209,102,.12);border:2px solid var(--decision);">
+            <span style="color:var(--decision)">◆</span>
+          </div>
+          <div><b style="color:var(--decision)">Decisão</b><br><span style="font-size:.75rem;color:var(--muted)">Condição Sim/Não</span></div>
+        </div>
+        <div class="legend-item">
+          <div class="legend-box lb-rect" style="background:rgba(0,229,255,.1);border:2px solid var(--accent);transform:skewX(-8deg);">
+            <span style="display:inline-block;transform:skewX(8deg);color:var(--accent);font-size:.6rem">I/O</span>
+          </div>
+          <div><b style="color:var(--accent)">E/S</b><br><span style="font-size:.75rem;color:var(--muted)">Entrada / Saída</span></div>
+        </div>
+      </div>
+     
+      <div>
+        <div class="section-title">Desafios</div>
+        <div id="challenge-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+     
+      <div>
+        <div class="section-title">Como jogar</div>
+        <div style="font-size:.78rem;color:var(--muted);line-height:1.7;">
+          1. Escolha um desafio acima<br>
+          2. Leia o fluxograma exibido<br>
+          3. Responda às perguntas sobre ele<br>
+          4. Complete todos os desafios!
+        </div>
+      </div>
+    </aside>
+     
+    <!-- ── CANVAS AREA ── -->
+    <div class="canvas-area">
+      <div class="canvas-toolbar">
+        <div>
+          <div class="canvas-title" id="canvas-title">Selecione um desafio →</div>
+          <div class="canvas-subtitle" id="canvas-sub">Escolha um desafio na barra lateral para começar</div>
+        </div>
+        <div id="canvas-hint" style="display:none;font-family:'Space Mono',monospace;font-size:.62rem;color:var(--muted);line-height:1.6;margin-left:12px;">
+          ● Arraste os <span style="color:var(--accent)">nós</span> para reposicionar<br>
+          ● Arraste os <span style="color:var(--accent)">pontos ●</span> nas setas para curvá-las
+        </div>
+        <button class="btn btn-primary" id="btn-quiz" style="display:none" onclick="openQuiz()">Responder Perguntas ▶</button>
+        <button class="btn btn-ghost" id="btn-sim" style="display:none" onclick="runSimulation()">▷ Simular</button>
+        <button class="btn btn-danger" id="btn-reset" style="display:none" onclick="resetChallenge()">↺ Reset</button>
+      </div>
+     
+      <div id="flowcanvas">
+        <div id="flowworld">
+        <svg id="flowsvg" width="4000px" height="3000px"></svg>
+        <!-- nodes injected here -->
+     
+        </div><!-- /flowworld -->
+        <!-- empty state -->
+        <div id="empty-state" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:var(--muted);">
+          <div style="font-size:4rem;">⬡</div>
+          <div style="font-family:'Space Mono',monospace;font-size:.8rem;letter-spacing:2px;text-transform:uppercase;">Nenhum desafio selecionado</div>
+          <div style="font-size:.82rem;">Clique em um desafio na barra lateral</div>
+        </div>
+      </div>
+     
+      <div id="sim-log"></div>
+      <div id="sim-bubble"></div>
+    </div>
+     
+    </main>
+    </div>
+     
+    <!-- ── QUIZ PANEL ── -->
+    <div id="quiz-panel">
+      <div class="quiz-box">
+        <div id="quiz-progress" style="font-family:'Space Mono',monospace;font-size:.65rem;color:var(--muted);margin-bottom:16px;"></div>
+        <div class="quiz-q" id="quiz-q"></div>
+        <div class="quiz-context" id="quiz-ctx" style="display:none"></div>
+        <div class="quiz-options" id="quiz-opts"></div>
+        <div class="quiz-feedback" id="quiz-feedback"></div>
+        <div style="margin-top:20px;display:flex;gap:10px;justify-content:flex-end;">
+          <button class="btn btn-ghost" id="btn-close-quiz" onclick="closeQuiz()">✕ Fechar</button>
+          <button class="btn btn-primary" id="btn-next" style="display:none" onclick="nextQuestion()">Próxima →</button>
+        </div>
+      </div>
+    </div>
+     
+    <!-- ── TOAST ── -->
+    <div id="toast"></div>
+     
+    <!-- ── COMPLETION ── -->
+    <div id="completion">
+      <div class="stars" id="comp-stars">⭐⭐⭐</div>
+      <div class="comp-title">Parabéns!</div>
+      <div class="comp-score" id="comp-score"></div>
+      <p style="color:var(--muted);max-width:360px;line-height:1.6;font-size:.9rem;">
+        Você dominou os fundamentos de raciocínio lógico e fluxogramas computacionais!
+      </p>
+      <button class="btn btn-primary" onclick="restartGame()" style="margin-top:10px;font-size:1rem;padding:12px 32px;">
+        ↺ Jogar Novamente
+      </button>
+    </div>
+     
+     
+     
+    <!-- ── SIMULATION OVERLAY ── -->
+    <div id="sim-overlay">
+      <div class="sim-box" id="sim-box-content">
+        <h2>▷ Simular Login</h2>
+        <p>Digite um usuário e senha para ver o fluxograma animado em tempo real.</p>
+        <div class="sim-field">
+          <label>Usuário</label>
+          <input id="sim-user" type="text" placeholder="ex: Renato" autocomplete="off"/>
+        </div>
+        <div class="sim-field">
+          <label>Senha</label>
+          <input id="sim-pass" type="password" placeholder="ex: 123" autocomplete="off"/>
+        </div>
+        <div style="font-family:'Space Mono',monospace;font-size:.62rem;color:var(--muted);margin-top:-8px;">
+          Usuário correto: <span style="color:var(--accent)">Renato</span> &nbsp;|&nbsp; Senha correta: <span style="color:var(--accent)">123</span>
+        </div>
+        <div class="sim-actions">
+          <button class="btn btn-ghost" onclick="closeSimOverlay()">✕ Cancelar</button>
+          <button class="btn btn-primary" onclick="startLoginSim()">▶ Iniciar</button>
+        </div>
+      </div>
+    </div>
+  <script src="main.js"></script>
+</body>
+
+</html>
